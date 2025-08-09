@@ -178,6 +178,11 @@ if(BUILD_TESTING)
   add_subdirectory(test)
 endif()
 
+option(BUILD_FUZZER "Build and install fuzzing targets")
+if(BUILD_FUZZER)
+  add_subdirectory(fuzz)
+endif()
+
 option(BUILD_EXAMPLES "Build and install examples")
 if(BUILD_EXAMPLES)
   add_executable(iniexample ${CMAKE_CURRENT_SOURCE_DIR}/example/iniexample.c)
