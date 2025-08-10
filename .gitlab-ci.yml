@@ -3,6 +3,7 @@ image: registry.gitlab.com/iniparser/docker-cmake:latest
 variables:
     GIT_SUBMODULE_STRATEGY: recursive
     LD_LIBRARY_PATH: ${CI_BUILDS_DIR}/iniparser/iniparser/install/lib/
+    LIB_FUZZING_ENGINE: -fsanitize=fuzzer
 
 
 stages:
@@ -34,6 +35,18 @@ build:
     artifacts:
         paths:
             - install/
+            - build/
+
+build-fuzzer:
+    stage: build
+    script:
+        - mkdir -p build
+        - cd build
+        - cmake -DBUILD_FUZZER=ON -DCMAKE_C_COMPILER=clang ..
+        - make iniparser_fuzzer
+        - tree -a .
+    artifacts:
+        paths:
             - build/
 
 pages:
