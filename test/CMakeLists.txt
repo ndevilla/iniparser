@@ -73,7 +73,7 @@ function(create_test_runner)
   endforeach()
 endfunction()
 
-file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/ressources
+file(COPY ${PROJECT_SOURCE_DIR}/samples
      DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
 create_test_runner(NAME ${PROJECT_NAME})
 message(STATUS "Adding test test_${PROJECT_NAME}")

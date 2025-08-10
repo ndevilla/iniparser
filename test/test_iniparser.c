@@ -8,20 +8,19 @@
 /* static functions as well */
 #include "iniparser.c"
 
-#define GOOD_INI_PATH "ressources/good_ini"
-#define BAD_INI_PATH "ressources/bad_ini"
-#define OLD_INI_PATH "ressources/old.ini"
-#define NEW_INI_PATH "ressources/new.ini"
-#define TEST_INI_PATH "ressources/test.ini"
-#define TEST_TXT_PATH "ressources/test.txt"
-#define GRUEZI_INI_PATH "ressources/gruezi.ini"
-#define UTF8_INI_PATH "ressources/utf8.ini"
-#define TMP_INI_PATH "ressources/tmp.ini"
+#define SAMPLES_PATH "samples/"
+#define OLD_INI_PATH SAMPLES_PATH "old.ini"
+#define NEW_INI_PATH SAMPLES_PATH "new.ini"
+#define TEST_INI_PATH SAMPLES_PATH "test.ini"
+#define TEST_TXT_PATH SAMPLES_PATH "test.txt"
+#define GRUEZI_INI_PATH SAMPLES_PATH "gruezi.ini"
+#define UTF8_INI_PATH SAMPLES_PATH "utf8.ini"
+#define TMP_INI_PATH SAMPLES_PATH "tmp.ini"
 #define MISFORMED_INI_SEC0 "[12345"
 #define MISFORMED_INI_SEC1 "12345]"
 #define MISFORMED_INI_SEC2 "123]45"
 #define MISFORMED_INI_ATTR "1111"
-#define QUOTES_INI_PATH "ressources/quotes.ini"
+#define QUOTES_INI_PATH SAMPLES_PATH "quotes.ini"
 #define QUOTES_INI_SEC "quotes"
 #define QUOTES_INI_ATTR0 "string0"
 #define QUOTES_INI_ATTR1 "string1"
@@ -890,6 +889,8 @@ void test_iniparser_load(void)
 {
     struct dirent *curr;
     struct stat curr_stat;
+    const char *good = "good_";
+    const char *bad = "bad_";
     char ini_path[276];
 
     /* Dummy tests */
@@ -897,11 +898,14 @@ void test_iniparser_load(void)
     TEST_ASSERT_NULL(dic);
 
     /* Test all the good .ini files */
-    dir = opendir(GOOD_INI_PATH);
-    TEST_ASSERT_NOT_NULL_MESSAGE(dir, "cannot open " GOOD_INI_PATH);
+    dir = opendir(SAMPLES_PATH);
+    TEST_ASSERT_NOT_NULL_MESSAGE(dir, "cannot open " SAMPLES_PATH);
 
     for (curr = readdir(dir); curr != NULL; curr = readdir(dir)) {
-        sprintf(ini_path, "%s/%s", GOOD_INI_PATH, curr->d_name);
+        if (strncmp(good, curr->d_name, strlen(good)))
+            continue;
+
+        sprintf(ini_path, "%s/%s", SAMPLES_PATH, curr->d_name);
         stat(ini_path, &curr_stat);
 
         if (S_ISREG(curr_stat.st_mode)) {
@@ -916,11 +920,14 @@ void test_iniparser_load(void)
     dir = NULL;
 
     /* Test all the bad .ini files */
-    dir = opendir(BAD_INI_PATH);
-    TEST_ASSERT_NOT_NULL_MESSAGE(dir, "cannot open " BAD_INI_PATH);
+    dir = opendir(SAMPLES_PATH);
+    TEST_ASSERT_NOT_NULL_MESSAGE(dir, "cannot open " SAMPLES_PATH);
 
     for (curr = readdir(dir); curr != NULL; curr = readdir(dir)) {
-        sprintf(ini_path, "%s/%s", BAD_INI_PATH, curr->d_name);
+        if (strncmp(bad, curr->d_name, strlen(bad)))
+            continue;
+
+        sprintf(ini_path, "%s/%s", SAMPLES_PATH, curr->d_name);
         stat(ini_path, &curr_stat);
 
         if (S_ISREG(curr_stat.st_mode)) {
