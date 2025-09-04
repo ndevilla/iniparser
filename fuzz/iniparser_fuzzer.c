@@ -11,12 +11,18 @@ static int error_callback(const char *format, ...)
     return 0;
 }
 
+int LLVMFuzzerInitialize(int *argc, char ***argv)
+{
+    (void)argc;
+    (void)argv;
+    iniparser_set_error_callback(error_callback);
+    return 0;
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *Data, size_t Size)
 {
     FILE *ini;
     dictionary *dict;
-
-    iniparser_set_error_callback(error_callback);
 
     if ((ini = fopen(INI_FILE, "w")) == NULL) {
         return -1;
