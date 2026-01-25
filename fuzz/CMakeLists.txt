@@ -12,3 +12,4 @@ target_link_libraries(
           iniparser-static)
 target_include_directories(iniparser_fuzzer
                            PRIVATE $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>)
+set_target_properties(iniparser_fuzzer PROPERTIES LINKER_LANGUAGE CXX)

@@ -4,7 +4,7 @@ project(
   iniparser
   DESCRIPTION "C library for parsing INI-style files"
   HOMEPAGE_URL https://gitlab.com/iniparser/iniparser/
-  LANGUAGES C
+  LANGUAGES C CXX
   VERSION 4.2.6)
 
 include(GNUInstallDirs)
