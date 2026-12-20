@@ -1702,3 +1702,27 @@ void test_iniparser_load_buffer(void)
     TEST_IGNORE_MESSAGE("iniparser_load_buffer not available (no fmemopen)");
 #endif
 }
+
+void test_iniparser_load_single_char_final_line(void)
+{
+#ifdef INIPARSER_HAVE_LOAD_BUFFER
+    /* A single-character final line without a trailing newline is a
+       syntax error, exactly as it is with a trailing newline. It must
+       not be silently dropped. */
+    dic = iniparser_load_buffer("[section]\nkey = value\nx");
+    TEST_ASSERT_NULL(dic);
+
+    dic = iniparser_load_buffer("x");
+    TEST_ASSERT_NULL(dic);
+
+    /* A well-formed final line without a trailing newline still loads. */
+    dic = iniparser_load_buffer("[section]\nkey = value");
+    TEST_ASSERT_NOT_NULL(dic);
+    TEST_ASSERT_EQUAL_STRING("value",
+                             iniparser_getstring(dic, "section:key", NULL));
+    dictionary_del(dic);
+    dic = NULL;
+#else
+    TEST_IGNORE_MESSAGE("iniparser_load_buffer not available (no fmemopen)");
+#endif
+}
