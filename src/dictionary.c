@@ -200,11 +200,18 @@ int dictionary_set(dictionary *d, const char *key, const char *val)
 
             if (hash == d->hash[i]) { /* Same hash value */
                 if (!strcmp(key, d->key[i])) {   /* Same key */
-                    /* Found a value: modify and return */
+                    /* Found a value: modify and return.
+                       Duplicate first so an allocation failure
+                       leaves the old value intact. */
+                    char *new_val = (val ? strdup(val) : NULL);
+
+                    if (val && !new_val)
+                        return -1;
+
                     if (d->val[i] != NULL)
                         free(d->val[i]);
 
-                    d->val[i] = (val ? strdup(val) : NULL);
+                    d->val[i] = new_val;
                     /* Value has been modified: return */
                     return 0;
                 }
@@ -227,9 +234,22 @@ int dictionary_set(dictionary *d, const char *key, const char *val)
         if (++i == d->size) i = 0;
     }
 
-    /* Copy key */
-    d->key[i]  = strdup(key);
-    d->val[i]  = (val ? strdup(val) : NULL);
+    /* Copy key and value, checking both allocations: a failed
+       strdup must not leave a phantom entry (NULL key counted in
+       d->n) or silently store NULL for a non-NULL value. */
+    d->key[i] = strdup(key);
+
+    if (!d->key[i])
+        return -1;
+
+    d->val[i] = (val ? strdup(val) : NULL);
+
+    if (val && !d->val[i]) {
+        free(d->key[i]);
+        d->key[i] = NULL;
+        return -1;
+    }
+
     d->hash[i] = hash;
     d->n++;
     return 0;

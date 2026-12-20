@@ -284,3 +284,14 @@ void test_dictionary_new_huge_size(void)
        instead of wrapping to a small allocation. */
     TEST_ASSERT_NULL(dictionary_new(((size_t)(-1)) / 2));
 }
+
+void test_dictionary_set_overwrite(void)
+{
+    dictionary *dic = dictionary_new(DICTMINSZ);
+    TEST_ASSERT_NOT_NULL(dic);
+    TEST_ASSERT_EQUAL(0, dictionary_set(dic, "key", "old"));
+    TEST_ASSERT_EQUAL(0, dictionary_set(dic, "key", "new"));
+    TEST_ASSERT_EQUAL_STRING("new", dictionary_get(dic, "key", NULL));
+    TEST_ASSERT_EQUAL(1, dic->n);
+    dictionary_del(dic);
+}
