@@ -632,7 +632,7 @@ dictionary *iniparser_load_file(FILE *in, const char *ininame)
         lineno++;
         len = (int)strlen(line) - 1;
 
-        if (len <= 0)
+        if (len < 0)
             continue;
 
         /* Safety check against buffer overflows */
