@@ -277,3 +277,10 @@ void test_dictionary_get(void)
 
     dictionary_del(dic);
 }
+
+void test_dictionary_new_huge_size(void)
+{
+    /* A size whose allocation would overflow size_t must fail cleanly
+       instead of wrapping to a small allocation. */
+    TEST_ASSERT_NULL(dictionary_new(((size_t)(-1)) / 2));
+}
